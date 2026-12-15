@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA BANK — NEXORA BUSINESS DEBIT</title>
+
+  <!-- Google Fonts: Inter (400–900) & Noto Sans JP (400, 500, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* Design tokens */
+    :root {
+      --bg-black: #080A0E;
+      --bg-charcoal: #171B22;
+      --card-navy: #101D35;
+      --accent-blue: #7195E8;
+      --text-main: #FFFFFF;
+      --text-sub: #92969D;
+      --scene-light: #F0F2F5;
+      --text-dark: #0B1018;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      overflow-x: clip;
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fixed global backdrop layer transitioning smoothly between #080A0E and #F0F2F5 */
+    .global-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #080A0E;
+      transition: none;
+    }
+
+    .global-backdrop-studio {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(
+          ellipse 64% 68% at 86% 36%,
+          rgba(23, 27, 34, 0.96) 0%,
+          rgba(16, 19, 25, 0.62) 48%,
+          rgba(8, 10, 14, 0) 100%
+        ),
+        radial-gradient(
+          ellipse 50% 42% at 62% 72%,
+          rgba(20, 25, 33, 0.42) 0%,
+          rgba(8, 10, 14, 0) 100%
+        ),
+        linear-gradient(
+          115deg,
+          #080A0E 0%,
+          #090C11 46%,
+          #13171E 82%,
+          #171B22 100%
+        );
+      will-change: transform, opacity;
+    }
+
+    /* Navy portal veil used during SCENE 03 zoom-through transition */
+    .global-backdrop-navy {
+      position: absolute;
+      inset: 0;
+      background-color: #101D35;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    /* Fixed persistent brand mark in top-left */
+    .fixed-brand {
+      position: fixed;
+      left: 5%;
+      top: 9.5%;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(0.45rem, 0.65vw, 0.7rem);
+      color: #FFFFFF;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity, color;
+    }
+
+    .brand-mark {
+      width: clamp(18px, 1.45vw, 24px);
+      height: clamp(18px, 1.45vw, 24px);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-wordmark {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.82rem, 1.05vw, 1.25rem);
+      line-height: 1;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Behind-card typography plane (z-index: 12) */
+    .plane-behind {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Fixed full-viewport Three.js WebGL canvas (z-index: 20) */
+    .layer-webgl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .layer-webgl canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Front-of-card depth-interleaved typography & UI plane (z-index: 30) */
+    .plane-front {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Static SVG fallback if WebGL fails */
+    .webgl-fallback {
+      display: none;
+      position: fixed;
+      left: 47%;
+      top: 42%;
+      width: clamp(240px, 35.5vw, 680px);
+      aspect-ratio: 1.586 / 1;
+      transform: rotate(-12.5deg);
+      transform-origin: center center;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.58));
+    }
+
+    .webgl-fallback.is-visible {
+      display: block;
+    }
+
+    /* Scroll track sections driving native scroll height */
+    .scroll-track {
+      position: relative;
+      z-index: 35;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .scene-spacer {
+      position: relative;
+      width: 100%;
+    }
+
+    .scene-01-spacer { height: 180vh; }
+    .scene-02-spacer { height: 150vh; }
+    .scene-03-spacer { height: 150vh; }
+    .scene-04-spacer { height: 400vh; }
+    .scene-05-spacer { height: 150vh; }
+    .scene-06-spacer { height: 120vh; }
+
+    /* SCENE 01 Hero Typography (behind card) */
+    .s1-typo-wrap {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      top: 19%;
+      will-change: transform, opacity;
+    }
+
+    .hero-headline {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.35rem, 8.35vw, 11.5rem);
+      line-height: 0.96;
+      letter-spacing: -0.035em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+
+    .hero-headline .mask-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .hero-headline .mask-inner {
+      display: block;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* SCENE 01 Bottom-left copy (front plane) */
+    .s1-copy-wrap {
+      position: absolute;
+      left: 5%;
+      bottom: 8.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: min(90vw, 38rem);
+      pointer-events: auto;
+      will-change: transform, opacity;
+    }
+
+    .copy-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: clamp(11px, 0.85vw, 13px);
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7195E8;
+      margin-bottom: clamp(0.45rem, 0.85svh, 0.8rem);
+    }
+
+    .copy-ja {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.25rem, 1.9vw, 2rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      margin-bottom: clamp(0.95rem, 1.9svh, 1.55rem);
+    }
+
+    .copy-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: transparent;
+      border: none;
+      padding: 0.35rem 0;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: clamp(10px, 0.72vw, 12px);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #92969D;
+      cursor: pointer;
+    }
+
+    .copy-trigger:hover {
+      color: #FFFFFF;
+    }
+
+    .copy-trigger:focus-visible {
+      outline: 1px solid #7195E8;
+      outline-offset: 4px;
+    }
+
+    /* SCENE 01 Scroll indicator */
+    .s1-scroll-indicator {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(0.5rem, 1.1svh, 0.85rem);
+      will-change: opacity, transform;
+    }
+
+    .scroll-label {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #92969D;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: clamp(34px, 6.8svh, 66px);
+      background: linear-gradient(
+        to bottom,
+        #92969D 0%,
+        rgba(146, 150, 157, 0.25) 100%
+      );
+    }
+
+    /* SCENE 02 | CASHBACK split depth planes */
+    .s2-word-cash {
+      position: absolute;
+      left: 5%;
+      top: 14%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4.2rem, 18.5vw, 22rem);
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .s2-word-back {
+      position: absolute;
+      right: 5%;
+      bottom: 12%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4.2rem, 18.5vw, 22rem);
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .s2-copy {
+      position: absolute;
+      left: 5%;
+      bottom: 11%;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 2.35vw, 2.4rem);
+      line-height: 1.45;
+      color: #FFFFFF;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* SCENE 03 | INTO THE BUSINESS */
+    .s3-copy {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 2.8vw, 3rem);
+      line-height: 1.48;
+      color: #FFFFFF;
+      opacity: 0;
+      width: min(90vw, 48rem);
+      will-change: transform, opacity, color;
+    }
+
+    /* SCENE 04 | BUSINESS JOURNEY (400vw horizontal world with multi-layer parallax) */
+    .s4-viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity;
+    }
+
+    .s4-foreground-viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 28;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      will-change: opacity;
+    }
+
+    .s4-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 400vw;
+      height: 100svh;
+      display: flex;
+      will-change: transform;
+    }
+
+    .s4-zone {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+
+    .s4-giant-title {
+      position: absolute;
+      left: 5%;
+      top: 14%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: clamp(4.2rem, 17vw, 19rem);
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      color: rgba(11, 16, 24, 0.085);
+      text-transform: uppercase;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .s4-zone-meta {
+      position: absolute;
+      left: 5%;
+      bottom: 11%;
+      z-index: 4;
+      color: #0B1018;
+      will-change: transform;
+    }
+
+    .s4-zone-index {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #2457D6;
+      margin-bottom: 0.55rem;
+    }
+
+    .s4-zone-copy {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 2.2vw, 2.25rem);
+      line-height: 1.35;
+      color: #0B1018;
+    }
+
+    /* Shared unboxed style for all 3D isometric PNG assets */
+    .iso-asset {
+      display: block;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      mix-blend-mode: multiply;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* SCENE 03 | Business world intro visual (Layer 03 behind 3D card) */
+    .s3-world-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .s3-world-img {
+      width: clamp(280px, 47vw, 820px);
+      transform-origin: center center;
+    }
+
+    /* SCENE 04 | Layer 03 Midground main isometric visuals */
+    .iso-office-main {
+      position: absolute;
+      left: 4%;
+      top: 23%;
+      width: clamp(260px, 42vw, 720px);
+    }
+
+    .iso-online-main {
+      position: absolute;
+      right: 4%;
+      top: 22%;
+      width: clamp(260px, 42vw, 720px);
+    }
+
+    .iso-store-main {
+      position: absolute;
+      left: 4%;
+      top: 22%;
+      width: clamp(260px, 42vw, 720px);
+    }
+
+    .iso-store-terminal {
+      position: absolute;
+      right: 6%;
+      top: 30%;
+      width: clamp(150px, 22vw, 360px);
+    }
+
+    .iso-travel-airplane {
+      position: absolute;
+      left: 24%;
+      top: 12%;
+      width: clamp(260px, 44vw, 760px);
+    }
+
+    /* SCENE 04 | Layer 05 Foreground prop visuals (in front of 3D card) */
+    .iso-office-printer {
+      position: absolute;
+      right: 7%;
+      bottom: 8%;
+      width: clamp(135px, 20vw, 330px);
+    }
+
+    .iso-online-smartphone {
+      position: absolute;
+      left: 26%;
+      bottom: 7%;
+      width: clamp(130px, 19vw, 310px);
+    }
+
+    .iso-store-shopping {
+      position: absolute;
+      left: 40%;
+      bottom: 5%;
+      width: clamp(145px, 21vw, 340px);
+    }
+
+    .iso-travel-luggage {
+      position: absolute;
+      right: 12%;
+      bottom: 6%;
+      width: clamp(135px, 20vw, 330px);
+    }
+
+    /* SCENE 05 | DIRECT PAYMENT */
+    .s5-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .s5-copy-block {
+      position: absolute;
+      left: 5%;
+      top: 16%;
+      color: #0B1018;
+    }
+
+    .s5-headline {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.5rem, 2.6vw, 2.75rem);
+      line-height: 1.38;
+      color: #0B1018;
+      margin-bottom: 0.75rem;
+    }
+
+    .s5-subcopy {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.92rem, 1.15vw, 1.125rem);
+      line-height: 1.6;
+      color: #4A5260;
+    }
+
+    /* Minimal architectural ledger column (no rounded info-card bloat) */
+    .s5-ledger {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      transform: translateY(-46%);
+      width: min(38vw, 440px);
+      border-left: 2px solid #0B1018;
+      padding: 0.5rem 0 0.5rem 2rem;
+      color: #0B1018;
+      will-change: transform, opacity;
+    }
+
+    .s5-ledger-label {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #5C6575;
+      margin-bottom: 0.65rem;
+    }
+
+    .s5-balance-value {
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.6vw, 3.35rem);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #0B1018;
+      line-height: 1.05;
+      margin-bottom: 1.1rem;
+    }
+
+    .s5-debit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px solid rgba(11, 16, 24, 0.16);
+      padding-top: 0.85rem;
+      font-size: 13px;
+      color: #2B3340;
+    }
+
+    .s5-debit-amount {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #101D35;
+    }
+
+    .s5-connector {
+      position: absolute;
+      left: 38%;
+      right: 43%;
+      top: 52%;
+      height: 1px;
+      background: #101D35;
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .s5-connector::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 7px;
+      height: 7px;
+      background: #101D35;
+      transform: rotate(45deg);
+    }
+
+    /* SCENE 06 | MORE POSSIBILITIES centered, non-overlapping ending layout */
+    .s6-ending {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 5% clamp(2rem, 8svh, 5.5rem);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .s6-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: min(92vw, 72rem);
+      margin-top: clamp(1.75rem, 4.5svh, 3.5rem);
+    }
+
+    .s6-headline {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, min(4.8vw, 6.8svh), 4.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.032em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .s6-headline .mask-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .s6-headline .mask-inner {
+      display: block;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .s6-copy-ja {
+      margin-top: clamp(1.1rem, 2.6svh, 2rem);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, min(1.75vw, 2.8svh), 1.65rem);
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      will-change: transform, opacity;
+    }
+
+    .s6-product {
+      margin-top: clamp(0.65rem, 1.5svh, 1.15rem);
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: clamp(11px, 0.85vw, 13px);
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7195E8;
+      will-change: transform, opacity;
+    }
+
+    /* Minimal dark footer directly below SCENE 06 */
+    .demo-footer {
+      position: relative;
+      z-index: 40;
+      width: 100%;
+      background-color: #080A0E;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.75rem 5%;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.75rem;
+      line-height: 1.65;
+      color: #92969D;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-headline {
+        font-size: clamp(2.2rem, 8.1vw, 6.2rem);
+      }
+
+      .s5-connector {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .fixed-brand {
+        top: 6%;
+      }
+
+      .s1-typo-wrap {
+        top: 15%;
+      }
+
+      .hero-headline {
+        font-size: clamp(1.95rem, 8.05vw, 3.25rem);
+        line-height: 0.98;
+      }
+
+      .s1-copy-wrap {
+        bottom: 11%;
+      }
+
+      .s3-world-img {
+        width: 78vw;
+      }
+
+      .iso-office-main,
+      .iso-online-main,
+      .iso-store-main,
+      .iso-travel-airplane {
+        width: 68vw;
+        top: 22%;
+      }
+
+      .iso-store-terminal {
+        width: 38vw;
+        right: 4%;
+        top: 42%;
+      }
+
+      .iso-office-printer,
+      .iso-online-smartphone,
+      .iso-store-shopping,
+      .iso-travel-luggage {
+        width: 36vw;
+        bottom: 24%;
+      }
+
+      .iso-online-smartphone {
+        left: 54%;
+      }
+
+      .iso-store-shopping {
+        left: 34%;
+      }
+
+      .s5-ledger {
+        left: 5%;
+        right: 5%;
+        top: auto;
+        bottom: 10%;
+        transform: none;
+        width: auto;
+      }
+
+      .webgl-fallback {
+        left: 14%;
+        top: 39%;
+        width: 74vw;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed global backdrop seamlessly shifting between #080A0E and #F0F2F5 -->
+  <div class="global-backdrop" id="global-backdrop" aria-hidden="true">
+    <div class="global-backdrop-studio" id="backdrop-studio"></div>
+    <div class="global-backdrop-navy" id="backdrop-navy"></div>
+  </div>
+
+  <!-- Fixed persistent top-left brand mark -->
+  <header class="fixed-brand" id="fixed-brand" aria-label="NEXORA BANK">
+    <svg
+      class="brand-mark"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M2 12H11.5V21.5H2V12Z" fill="currentColor" fill-opacity="0.72" />
+      <path d="M2 12L11.5 21.5H2V12Z" fill="currentColor" fill-opacity="0.35" />
+      <path d="M11 2.5H21.5V13H17.6V9.1L12.1 14.6L9.4 11.9L14.9 6.4H11V2.5Z" fill="currentColor" />
+    </svg>
+    <span class="brand-wordmark">NEXORA BANK</span>
+  </header>
+
+  <!-- Behind-card display typography plane -->
+  <div class="plane-behind" aria-hidden="true">
+    <!-- SCENE 01 Hero Display Headline -->
+    <div class="s1-typo-wrap" id="s1-typo">
+      <h1 class="hero-headline">
+        <span class="mask-line"><span class="mask-inner" id="s1-line-1">ONE CARD.</span></span>
+        <span class="mask-line"><span class="mask-inner" id="s1-line-2">MORE POSSIBILITIES.</span></span>
+      </h1>
+    </div>
+
+    <!-- SCENE 02 Behind-plane split word -->
+    <div class="s2-word-cash" id="s2-cash">CASH</div>
+  </div>
+
+  <!-- SCENE 04 Background & Midground 400vw horizontal world (behind 3D card) -->
+  <!-- SCENE 03 | Business world intro (Layer 03 behind 3D card) -->
+  <div class="s3-world-wrap" id="s3-world-wrap" aria-hidden="true">
+    <img
+      class="iso-asset s3-world-img"
+      id="s3-world-img"
+      src="./assets/scenes/business-world.png"
+      alt="オフィス、店舗、物流が一体となったビジネス空間"
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+
+  <!-- SCENE 04 Background (Layer 02) & Midground (Layer 03) 400vw horizontal world (behind 3D card) -->
+  <div class="s4-viewport" id="s4-viewport" aria-hidden="true">
+    <div class="s4-track" id="s4-track-bg">
+      <!-- 04-1 OFFICE -->
+      <section class="s4-zone">
+        <div class="s4-giant-title" data-parallax="bg">OFFICE</div>
+        <img
+          class="iso-asset iso-office-main"
+          data-parallax="mid"
+          src="./assets/scenes/office-main.png"
+          alt="現代的なオフィスのワークスペース"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+
+      <!-- 04-2 ONLINE -->
+      <section class="s4-zone">
+        <div class="s4-giant-title" data-parallax="bg">ONLINE</div>
+        <img
+          class="iso-asset iso-online-main"
+          data-parallax="mid"
+          src="./assets/scenes/online-main.png"
+          alt="ECサイトと管理画面を表示したノートPC"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+
+      <!-- 04-3 STORE -->
+      <section class="s4-zone">
+        <div class="s4-giant-title" data-parallax="bg">STORE</div>
+        <img
+          class="iso-asset iso-store-main"
+          data-parallax="mid"
+          src="./assets/scenes/store-main.png"
+          alt="現代的な小規模店舗の建築模型"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="iso-asset iso-store-terminal"
+          id="iso-store-terminal"
+          data-parallax="mid"
+          src="./assets/scenes/store-terminal.png"
+          alt="業務用のキャッシュレス決済端末"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+
+      <!-- 04-4 TRAVEL -->
+      <section class="s4-zone">
+        <div class="s4-giant-title" data-parallax="bg">TRAVEL</div>
+        <img
+          class="iso-asset iso-travel-airplane"
+          id="iso-travel-airplane"
+          data-parallax="airplane"
+          src="./assets/scenes/travel-airplane.png"
+          alt="白い機体とディープネイビーの尾翼を持つ旅客機"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+    </div>
+  </div>
+
+  <!-- Fixed single reusable Three.js WebGL canvas (Layer 04) -->
+  <div id="webgl-container" class="layer-webgl" aria-hidden="true"></div>
+
+  <!-- Static SVG fallback if WebGL is unavailable -->
+  <div id="webgl-fallback" class="webgl-fallback" role="img" aria-label="NEXORA BUSINESS DEBIT matte indigo blue card">
+    <svg viewBox="0 0 1586 1000" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1586" height="1000" rx="56" fill="#173363" stroke="rgba(198,216,242,0.28)" stroke-width="4" />
+      <text x="148" y="164" fill="#DDE3ED" font-family="Inter, sans-serif" font-size="47" font-weight="700">NEXORA BANK</text>
+      <rect x="148" y="386" width="218" height="164" rx="24" fill="#BCC4CF" />
+      <text x="148" y="856" fill="#B7C0CE" font-family="Inter, sans-serif" font-size="44" font-weight="500" letter-spacing="3">BUSINESS DEBIT</text>
+    </svg>
+  </div>
+
+  <!-- SCENE 04 Foreground copy & props (Layer 05, in front of 3D card) -->
+  <div class="s4-foreground-viewport" id="s4-fg-viewport" aria-hidden="true">
+    <div class="s4-track" id="s4-track-fg">
+      <section class="s4-zone">
+        <div class="s4-zone-meta">
+          <span class="s4-zone-index">04-1 / OFFICE</span>
+          <p class="s4-zone-copy">日々の業務に。</p>
+        </div>
+        <img
+          class="iso-asset iso-office-printer"
+          data-parallax="fg-prop"
+          src="./assets/scenes/office-printer.png"
+          alt="業務用の複合機と用紙"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="s4-zone">
+        <div class="s4-zone-meta">
+          <span class="s4-zone-index">04-2 / ONLINE</span>
+          <p class="s4-zone-copy">オンラインでの支払いに。</p>
+        </div>
+        <img
+          class="iso-asset iso-online-smartphone"
+          data-parallax="fg-prop"
+          src="./assets/scenes/online-smartphone.png"
+          alt="オンライン決済画面を表示したスマートフォン"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="s4-zone">
+        <div class="s4-zone-meta">
+          <span class="s4-zone-index">04-3 / STORE</span>
+          <p class="s4-zone-copy">店舗での支払いに。</p>
+        </div>
+        <img
+          class="iso-asset iso-store-shopping"
+          data-parallax="fg-prop"
+          src="./assets/scenes/store-shopping.png"
+          alt="ショッピングバッグと商品パッケージ、仕入れ品"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+      <section class="s4-zone">
+        <div class="s4-zone-meta">
+          <span class="s4-zone-index">04-4 / TRAVEL</span>
+          <p class="s4-zone-copy">出張先でも。</p>
+        </div>
+        <img
+          class="iso-asset iso-travel-luggage"
+          data-parallax="luggage"
+          src="./assets/scenes/travel-luggage.png"
+          alt="ネイビーのキャリーケースとビジネス用ブリーフケース"
+          loading="lazy"
+          decoding="async"
+        />
+      </section>
+    </div>
+  </div>
+
+  <!-- Front-of-card interactive & typography plane -->
+  <div class="plane-front">
+    <!-- SCENE 01 Bottom-left copy -->
+    <div class="s1-copy-wrap" id="s1-copy">
+      <p class="copy-eyebrow">NEXORA BUSINESS DEBIT</p>
+      <p class="copy-ja">ビジネスを、もっと自由に。</p>
+      <button type="button" class="copy-trigger" id="discover-trigger">
+        <span>DISCOVER THE CARD</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+
+    <!-- SCENE 01 Bottom-center scroll indicator -->
+    <div class="s1-scroll-indicator" id="s1-scroll" aria-hidden="true">
+      <span class="scroll-label">SCROLL</span>
+      <span class="scroll-line"></span>
+    </div>
+
+    <!-- SCENE 02 Foreground split word & Japanese copy -->
+    <div class="s2-word-back" id="s2-back" aria-hidden="true">BACK.</div>
+    <p class="s2-copy" id="s2-copy">使うたび、<br />ビジネスに還元を。</p>
+
+    <!-- SCENE 03 Transition copy -->
+    <p class="s3-copy" id="s3-copy">1枚のカードから、<br />広がるビジネスシーン。</p>
+
+    <!-- SCENE 05 Direct payment architectural ledger -->
+    <div class="s5-layer" id="s5-layer">
+      <div class="s5-copy-block">
+        <h2 class="s5-headline">使ったその場で、<br />口座からお支払い。</h2>
+        <p class="s5-subcopy">支払いと資金管理を、もっとシンプルに。</p>
+      </div>
+      <div class="s5-connector" id="s5-connector" aria-hidden="true"></div>
+      <div class="s5-ledger" id="s5-ledger">
+        <p class="s5-ledger-label">BUSINESS ACCOUNT · デモ表示</p>
+        <p class="s5-balance-value" id="s5-balance">&yen;4,820,000</p>
+        <div class="s5-debit-row">
+          <span>即時引き落とし（デモ）</span>
+          <span class="s5-debit-amount" id="s5-debit">&minus;&yen;0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 06 Finale centered non-overlapping typography stack -->
+    <div class="s6-ending" id="s6-ending" aria-hidden="true">
+      <div class="s6-stack">
+        <div class="s6-headline">
+          <span class="mask-line"><span class="mask-inner" id="s6-line-1">ONE CARD.</span></span>
+          <span class="mask-line"><span class="mask-inner" id="s6-line-2">MORE POSSIBILITIES.</span></span>
+        </div>
+        <p class="s6-copy-ja" id="s6-copy-ja">ビジネスの可能性を、この1枚から。</p>
+        <p class="s6-product" id="s6-product">NEXORA BUSINESS DEBIT</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native scroll height container driving all 6 scenes -->
+  <main class="scroll-track" aria-label="NEXORA BANK Business Debit Parallax Experience">
+    <section class="scene-spacer scene-01-spacer" id="scene-01" aria-label="SCENE 01 THE CARD"></section>
+    <section class="scene-spacer scene-02-spacer" id="scene-02" aria-label="SCENE 02 CASHBACK"></section>
+    <section class="scene-spacer scene-03-spacer" id="scene-03" aria-label="SCENE 03 INTO THE BUSINESS"></section>
+    <section class="scene-spacer scene-04-spacer" id="scene-04" aria-label="SCENE 04 BUSINESS JOURNEY"></section>
+    <section class="scene-spacer scene-05-spacer" id="scene-05" aria-label="SCENE 05 DIRECT PAYMENT"></section>
+    <section class="scene-spacer scene-06-spacer" id="scene-06" aria-label="SCENE 06 MORE POSSIBILITIES"></section>
+  </main>
+
+  <!-- Minimal dark footer directly below SCENE 06 -->
+  <footer class="demo-footer">
+    本サイトは架空の金融サービスを題材としたデザイン・技術検証用のデモサイトです。実際の金融サービスを提供するものではありません。
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'https://esm.sh/three@0.170.0';
+
+    /**
+     * Generates the 1586x1000 (ISO/IEC 7810 ID-1 1.586:1) matte deep-navy front face texture.
+     */
+    function createCardFrontTexture() {
+      const width = 1586;
+      const height = 1000;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      const baseGrad = ctx.createLinearGradient(0, 0, width, height);
+      baseGrad.addColorStop(0.0, '#1E427A');
+      baseGrad.addColorStop(0.32, '#183666');
+      baseGrad.addColorStop(0.68, '#132B52');
+      baseGrad.addColorStop(1.0, '#0F2242');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const sheenGrad = ctx.createRadialGradient(
+        width * 0.72,
+        height * 0.16,
+        width * 0.04,
+        width * 0.62,
+        height * 0.28,
+        width * 0.78
+      );
+      sheenGrad.addColorStop(0, 'rgba(138, 174, 232, 0.16)');
+      sheenGrad.addColorStop(0.5, 'rgba(42, 78, 138, 0.06)');
+      sheenGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sheenGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle deterministic micro-grain texture
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const data = imageData.data;
+      let seed = 133791;
+      for (let i = 0; i < data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const grain = ((seed & 0xff) / 255 - 0.5) * 4.5;
+        data[i] = Math.max(0, Math.min(255, data[i] + grain));
+        data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + grain));
+        data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + grain));
+      }
+      ctx.putImageData(imageData, 0, 0);
+
+      ctx.save();
+      roundRectPath(ctx, 8, 8, width - 16, height - 16, 56);
+      ctx.strokeStyle = 'rgba(204, 220, 245, 0.24)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+
+      // Top-left geometric NEXORA mark + wordmark
+      ctx.save();
+      ctx.translate(148, 122);
+      ctx.fillStyle = '#B8C0CC';
+      ctx.fillRect(0, 24, 23, 23);
+      ctx.fillStyle = 'rgba(135, 148, 168, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(0, 24);
+      ctx.lineTo(23, 47);
+      ctx.lineTo(0, 47);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#E5EAF2';
+      ctx.beginPath();
+      ctx.moveTo(22, 2);
+      ctx.lineTo(47, 2);
+      ctx.lineTo(47, 27);
+      ctx.lineTo(38, 27);
+      ctx.lineTo(38, 17.5);
+      ctx.lineTo(24.5, 31);
+      ctx.lineTo(18.5, 25);
+      ctx.lineTo(32, 11.5);
+      ctx.lineTo(22, 11.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#DDE3ED';
+      ctx.font = '700 47px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('NEXORA BANK', 64, 41);
+      ctx.restore();
+
+      drawEmvChip(ctx, 148, 386, 218, 164);
+
+      ctx.save();
+      ctx.fillStyle = '#B7C0CE';
+      ctx.font = '500 44px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+      drawTrackedText(ctx, 'BUSINESS DEBIT', 148, 856, 3.2);
+      ctx.restore();
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      return texture;
+    }
+
+    /**
+     * Generates a matching matte deep-navy back face texture with magnetic stripe and minimal mark.
+     */
+    function createCardBackTexture() {
+      const width = 1586;
+      const height = 1000;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#132B52';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#06090F';
+      ctx.fillRect(0, 124, width, 152);
+
+      ctx.save();
+      ctx.translate(148, 816);
+      ctx.fillStyle = 'rgba(184, 192, 204, 0.72)';
+      ctx.fillRect(0, 16, 16, 16);
+      ctx.fillStyle = 'rgba(229, 234, 242, 0.8)';
+      ctx.beginPath();
+      ctx.moveTo(15, 2);
+      ctx.lineTo(33, 2);
+      ctx.lineTo(33, 20);
+      ctx.lineTo(26, 20);
+      ctx.lineTo(26, 13);
+      ctx.lineTo(17, 22);
+      ctx.lineTo(13, 18);
+      ctx.lineTo(22, 9);
+      ctx.lineTo(15, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = '600 28px Inter, sans-serif';
+      drawTrackedText(ctx, 'NEXORA BANK', 48, 28, 2.4);
+      ctx.restore();
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      return texture;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawEmvChip(ctx, x, y, w, h) {
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, 24);
+      ctx.clip();
+
+      const chipGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      chipGrad.addColorStop(0.0, '#D4D9E0');
+      chipGrad.addColorStop(0.28, '#BCC4CF');
+      chipGrad.addColorStop(0.52, '#CED4DC');
+      chipGrad.addColorStop(0.76, '#9AA3B0');
+      chipGrad.addColorStop(1.0, '#B5BDC9');
+      ctx.fillStyle = chipGrad;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = 'rgba(42, 49, 60, 0.78)';
+      ctx.lineWidth = 4.2;
+      const leftCol = x + w * 0.33;
+      const rightCol = x + w * 0.67;
+      const row1 = y + h * 0.34;
+      const row2 = y + h * 0.66;
+
+      ctx.beginPath();
+      ctx.moveTo(leftCol, y);
+      ctx.lineTo(leftCol, y + h);
+      ctx.moveTo(rightCol, y);
+      ctx.lineTo(rightCol, y + h);
+      ctx.moveTo(x, row1);
+      ctx.lineTo(leftCol, row1);
+      ctx.moveTo(x, row2);
+      ctx.lineTo(leftCol, row2);
+      ctx.moveTo(rightCol, row1);
+      ctx.lineTo(x + w, row1);
+      ctx.moveTo(rightCol, row2);
+      ctx.lineTo(x + w, row2);
+      ctx.stroke();
+
+      roundRectPath(ctx, leftCol + 6, y + h * 0.22, rightCol - leftCol - 12, h * 0.56, 18);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, 24);
+      ctx.strokeStyle = 'rgba(34, 41, 52, 0.65)';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTrackedText(ctx, text, startX, y, tracking) {
+      let cursorX = startX;
+      for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i];
+        ctx.fillText(ch, cursorX, y);
+        cursorX += ctx.measureText(ch).width + tracking;
+      }
+    }
+
+    function createStudioEnvironment(renderer) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x0b0e14);
+
+      const keyPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 4),
+        new THREE.MeshBasicMaterial({ color: 0xeaf0f8, side: THREE.DoubleSide })
+      );
+      keyPanel.position.set(6, 5, 5);
+      keyPanel.lookAt(0, 0, 0);
+      envScene.add(keyPanel);
+
+      const fillPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 6),
+        new THREE.MeshBasicMaterial({ color: 0x3b4961, side: THREE.DoubleSide })
+      );
+      fillPanel.position.set(-7, 1, 4);
+      fillPanel.lookAt(0, 0, 0);
+      envScene.add(fillPanel);
+
+      const rimPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(3, 10),
+        new THREE.MeshBasicMaterial({ color: 0xdbe3ee, side: THREE.DoubleSide })
+      );
+      rimPanel.position.set(8, 0, -2);
+      rimPanel.lookAt(0, 0, 0);
+      envScene.add(rimPanel);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return envRT.texture;
+    }
+
+    function buildReusableCard(frontTexture, backTexture) {
+      const cardWidth = 3.172;
+      const cardHeight = 2.0;
+      const cornerRadius = 0.125;
+      const thickness = 0.032;
+
+      const shape = new THREE.Shape();
+      const hw = cardWidth / 2;
+      const hh = cardHeight / 2;
+
+      shape.moveTo(-hw + cornerRadius, -hh);
+      shape.lineTo(hw - cornerRadius, -hh);
+      shape.quadraticCurveTo(hw, -hh, hw, -hh + cornerRadius);
+      shape.lineTo(hw, hh - cornerRadius);
+      shape.quadraticCurveTo(hw, hh, hw - cornerRadius, hh);
+      shape.lineTo(-hw + cornerRadius, hh);
+      shape.quadraticCurveTo(-hw, hh, -hw, hh - cornerRadius);
+      shape.lineTo(-hw, -hh + cornerRadius);
+      shape.quadraticCurveTo(-hw, -hh, -hw + cornerRadius, -hh);
+
+      const extrudeGeometry = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: 0.008,
+        bevelSize: 0.008,
+        bevelSegments: 4,
+        curveSegments: 24,
+      });
+      extrudeGeometry.center();
+
+      const edgeMaterial = new THREE.MeshStandardMaterial({
+        color: 0x8e99a8,
+        metalness: 0.88,
+        roughness: 0.26,
+      });
+      const bodyMesh = new THREE.Mesh(extrudeGeometry, edgeMaterial);
+
+      const faceGeometry = new THREE.ShapeGeometry(shape, 24);
+      const posAttr = faceGeometry.attributes.position;
+      const uvArray = new Float32Array(posAttr.count * 2);
+      for (let i = 0; i < posAttr.count; i += 1) {
+        uvArray[i * 2] = (posAttr.getX(i) + hw) / cardWidth;
+        uvArray[i * 2 + 1] = (posAttr.getY(i) + hh) / cardHeight;
+      }
+      faceGeometry.setAttribute('uv', new THREE.BufferAttribute(uvArray, 2));
+
+      const frontMaterial = new THREE.MeshStandardMaterial({
+        map: frontTexture,
+        metalness: 0.22,
+        roughness: 0.56,
+      });
+      const frontMesh = new THREE.Mesh(faceGeometry, frontMaterial);
+      frontMesh.position.z = thickness / 2 + 0.0082;
+
+      const backMaterial = new THREE.MeshStandardMaterial({
+        map: backTexture,
+        metalness: 0.2,
+        roughness: 0.62,
+      });
+      const backMesh = new THREE.Mesh(faceGeometry, backMaterial);
+      backMesh.rotation.y = Math.PI;
+      backMesh.position.z = -(thickness / 2 + 0.0082);
+
+      const cardGroup = new THREE.Group();
+      cardGroup.name = 'NEXORA_BUSINESS_DEBIT_CARD';
+      cardGroup.add(bodyMesh, frontMesh, backMesh);
+      return cardGroup;
+    }
+
+    function computeMetrics(camera, width, height) {
+      const aspect = width / Math.max(1, height);
+      const vHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 9.2;
+      const vWidth = vHeight * aspect;
+      const isMobile = width <= 640;
+      const baseScale = ((isMobile ? 0.72 : 0.352) * vWidth) / 3.172;
+      // SCENE 06 upper-center card sizing: ~32% viewport width on desktop, clamped against viewport height
+      const s6WidthRatio = isMobile ? 0.62 : width <= 1024 ? 0.44 : 0.32;
+      const s6MaxByWidth = (s6WidthRatio * vWidth) / 3.172;
+      const s6MaxByHeight = (0.31 * vHeight) / 2.0;
+      const s6Scale = Math.min(s6MaxByWidth, s6MaxByHeight);
+      const s6Y = vHeight * (isMobile ? 0.21 : 0.195);
+      return {
+        vWidth,
+        vHeight,
+        isMobile,
+        baseScale,
+        s6Scale,
+        s6Y,
+        heroX: isMobile ? vWidth * 0.03 : vWidth * 0.148,
+        heroY: isMobile ? -vHeight * 0.01 : -vHeight * 0.125,
+      };
+    }
+
+    function initExperience() {
+      const container = document.getElementById('webgl-container');
+      const fallback = document.getElementById('webgl-fallback');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      try {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.environment = createStudioEnvironment(renderer);
+
+        const camera = new THREE.PerspectiveCamera(32, width / Math.max(1, height), 0.1, 100);
+        camera.position.set(0, 0, 9.2);
+
+        const hemiLight = new THREE.HemisphereLight(0xcfdaf0, 0x0c111a, 0.72);
+        const keyLight = new THREE.DirectionalLight(0xf3f7ff, 2.35);
+        keyLight.position.set(5.2, 4.4, 5.5);
+        const rimLight = new THREE.DirectionalLight(0xe4ecf8, 2.0);
+        rimLight.position.set(6.5, 0.8, -1.6);
+        const fillLight = new THREE.DirectionalLight(0x6e86b0, 0.78);
+        fillLight.position.set(-5.5, 1.2, 4.2);
+        scene.add(hemiLight, keyLight, rimLight, fillLight);
+
+        const cardGroup = buildReusableCard(createCardFrontTexture(), createCardBackTexture());
+        scene.add(cardGroup);
+
+        let metrics = computeMetrics(camera, width, height);
+
+        // Unified animatable state synchronized with the continuous master timeline
+        const stageState = {
+          posX: metrics.heroX,
+          posY: metrics.heroY,
+          posZ: reducedMotion ? 0 : -1.2,
+          rotX: 0.08,
+          rotY: -0.14,
+          rotZ: -0.218,
+          scale: metrics.baseScale,
+          camX: 0,
+          camY: 0,
+          camZ: 9.2,
+          camFov: 32,
+          keyIntensity: 2.35,
+          bgMix: 0, // 0 = #080A0E, 1 = #F0F2F5
+          debitAmount: 0,
+        };
+
+        const darkColor = new THREE.Color('#080A0E');
+        const lightColor = new THREE.Color('#F0F2F5');
+        const workColor = new THREE.Color('#080A0E');
+
+        const globalBackdrop = document.getElementById('global-backdrop');
+        const backdropStudio = document.getElementById('backdrop-studio');
+        const backdropNavy = document.getElementById('backdrop-navy');
+        const fixedBrand = document.getElementById('fixed-brand');
+        const balanceEl = document.getElementById('s5-balance');
+        const debitEl = document.getElementById('s5-debit');
+        const baseBalance = 4820000;
+
+        function renderStage() {
+          cardGroup.position.set(stageState.posX, stageState.posY, stageState.posZ);
+          cardGroup.rotation.set(stageState.rotX, stageState.rotY, stageState.rotZ);
+          cardGroup.scale.setScalar(stageState.scale);
+
+          camera.position.set(stageState.camX, stageState.camY, stageState.camZ);
+          if (Math.abs(camera.fov - stageState.camFov) > 0.01) {
+            camera.fov = stageState.camFov;
+            camera.updateProjectionMatrix();
+          }
+          keyLight.intensity = stageState.keyIntensity;
+
+          workColor.copy(darkColor).lerp(lightColor, stageState.bgMix);
+          globalBackdrop.style.backgroundColor = `#${workColor.getHexString()}`;
+          backdropStudio.style.opacity = String(Math.max(0, 1 - stageState.bgMix * 1.15));
+          fixedBrand.style.color = stageState.bgMix > 0.55 ? '#0B1018' : '#FFFFFF';
+
+          const roundedDebit = Math.round(stageState.debitAmount / 1000) * 1000;
+          if (balanceEl) {
+            balanceEl.textContent = `¥${(baseBalance - roundedDebit).toLocaleString('ja-JP')}`;
+          }
+          if (debitEl) {
+            debitEl.textContent = `−¥${roundedDebit.toLocaleString('ja-JP')}`;
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        // Smooth jump button on SCENE 01
+        document.getElementById('discover-trigger').addEventListener('click', () => {
+          const scene02 = document.getElementById('scene-02');
+          scene02.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        });
+
+        // Intro timeline (~1.7s) for SCENE 01
+        if (!reducedMotion) {
+          gsap.fromTo('#fixed-brand', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
+          gsap.fromTo('#s1-line-1', { yPercent: 105, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, delay: 0.14, ease: 'power3.out' });
+          gsap.fromTo('#s1-line-2', { yPercent: 105, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, delay: 0.28, ease: 'power3.out' });
+          gsap.to(stageState, { posZ: 0, duration: 0.9, delay: 0.25, ease: 'power3.out', onUpdate: renderStage });
+          gsap.fromTo('#s1-copy', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, delay: 0.65, ease: 'power2.out' });
+          gsap.fromTo('#s1-scroll', { opacity: 0 }, { opacity: 1, duration: 0.45, delay: 1.15, ease: 'power2.out' });
+        } else {
+          stageState.posZ = 0;
+        }
+
+        // Continuous master scroll timeline spanning exact scene heights (180+150+150+400+150+120 = 1150vh)
+        const master = gsap.timeline({
+          defaults: { ease: 'none' },
+          onUpdate: renderStage,
+          scrollTrigger: {
+            trigger: '.scroll-track',
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: reducedMotion ? true : 0.6,
+          },
+        });
+
+        // SCENE 01 (0 -> 1.8)
+        master
+          .to('#backdrop-studio', { yPercent: -8, duration: 1.8 }, 0)
+          .to('#s1-typo', { yPercent: -26, opacity: 0, duration: 1.5 }, 0.15)
+          .to('#s1-copy', { yPercent: -35, opacity: 0, duration: 1.2 }, 0)
+          .to('#s1-scroll', { opacity: 0, duration: 0.6 }, 0)
+          .to(
+            stageState,
+            {
+              posX: 0,
+              posY: 0,
+              rotX: 0.03,
+              rotY: 0.08,
+              rotZ: -0.04,
+              scale: metrics.baseScale * 1.18,
+              duration: 1.8,
+            },
+            0
+          );
+
+        // SCENE 02 | CASHBACK (1.8 -> 3.3)
+        master
+          .fromTo('#s2-cash', { xPercent: -22, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.55 }, 1.8)
+          .fromTo('#s2-back', { xPercent: 22, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.55 }, 1.85)
+          .fromTo('#s2-copy', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, 2.05)
+          .to(
+            stageState,
+            {
+              posX: -metrics.vWidth * 0.16,
+              rotY: Math.PI * 0.92,
+              rotZ: 0.06,
+              keyIntensity: 2.95,
+              duration: 0.75,
+            },
+            1.8
+          )
+          .to(
+            stageState,
+            {
+              posX: 0,
+              posY: 0,
+              rotY: Math.PI * 2,
+              rotZ: 0,
+              keyIntensity: 2.35,
+              duration: 0.75,
+            },
+            2.55
+          )
+          .to(['#s2-cash', '#s2-back', '#s2-copy'], { opacity: 0, duration: 0.32 }, 3.02);
+
+        // SCENE 03 | INTO THE BUSINESS zoom-through transition (3.3 -> 4.8)
+        master
+          .fromTo('#s3-copy', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4 }, 3.32)
+          .to(
+            stageState,
+            {
+              rotX: 0,
+              rotY: Math.PI * 2,
+              rotZ: 0,
+              camZ: 2.25,
+              camFov: 42,
+              scale: metrics.baseScale * 1.9,
+              duration: 0.65,
+            },
+            3.35
+          )
+          .to(backdropNavy, { opacity: 1, duration: 0.28 }, 3.85)
+          .to(stageState, { bgMix: 1, duration: 0.35 }, 4.05)
+          .to('#s3-copy', { color: '#0B1018', opacity: 0, duration: 0.35 }, 4.25)
+          .to(backdropNavy, { opacity: 0, duration: 0.3 }, 4.2)
+          .fromTo('#s3-world-wrap', { opacity: 0 }, { opacity: 1, duration: 0.28 }, 4.18)
+          .fromTo('#s3-world-img', { scale: 0.88 }, { scale: 1.08, duration: 0.62 }, 4.18)
+          .to(
+            stageState,
+            {
+              camZ: 9.2,
+              camFov: 32,
+              scale: metrics.baseScale * 0.9,
+              posX: 0,
+              posY: -metrics.vHeight * 0.04,
+              rotY: Math.PI * 2 + 0.14,
+              rotZ: -0.05,
+              duration: 0.6,
+            },
+            4.2
+          )
+          .to('#s3-world-wrap', { opacity: 0, duration: 0.22 }, 4.66);
+
+        // SCENE 04 | BUSINESS JOURNEY 400vw horizontal 5-layer parallax (4.8 -> 8.8)
+        master
+          .to(['#s4-viewport', '#s4-fg-viewport'], { opacity: 1, duration: 0.25 }, 4.8)
+          .to('#s4-track-bg', { x: () => -window.innerWidth * 3, duration: 4.0 }, 4.8)
+          .to('#s4-track-fg', { x: () => -window.innerWidth * 3, duration: 4.0 }, 4.8)
+          // Layer 02: Giant typography (0.2x - 0.3x parallax drift)
+          .fromTo('[data-parallax="bg"]', { xPercent: -8 }, { xPercent: 22, duration: 4.0 }, 4.8)
+          // Layer 03: Midground 3D isometric visuals (0.5x - 0.7x parallax drift)
+          .fromTo('[data-parallax="mid"]', { xPercent: 8 }, { xPercent: -16, duration: 4.0 }, 4.8)
+          // Layer 05: Foreground prop visuals (1.2x - 1.5x parallax drift)
+          .fromTo('[data-parallax="fg-prop"]', { xPercent: 28 }, { xPercent: -52, duration: 4.0 }, 4.8)
+          // 04-1 OFFICE -> 04-2 ONLINE card trajectory
+          .to(
+            stageState,
+            {
+              posX: metrics.vWidth * 0.03,
+              posY: -metrics.vHeight * 0.03,
+              rotX: 0.04,
+              rotY: Math.PI * 2 - 0.14,
+              rotZ: 0.04,
+              scale: metrics.baseScale * 0.88,
+              duration: 1.0,
+            },
+            4.8
+          )
+          // 04-2 ONLINE -> 04-3 STORE (card approaches payment terminal on right)
+          .to(
+            stageState,
+            {
+              posX: metrics.vWidth * 0.14,
+              posY: -metrics.vHeight * 0.04,
+              rotX: 0.08,
+              rotY: Math.PI * 2 - 0.24,
+              rotZ: -0.06,
+              scale: metrics.baseScale * 0.82,
+              duration: 1.2,
+            },
+            5.8
+          )
+          // 04-3 STORE -> 04-4 TRAVEL (airplane drifts bottom-left to top-right, luggage moves faster)
+          .fromTo(
+            '[data-parallax="airplane"]',
+            { xPercent: -14, yPercent: 12 },
+            { xPercent: 18, yPercent: -14, duration: 1.4 },
+            7.4
+          )
+          .fromTo(
+            '[data-parallax="luggage"]',
+            { xPercent: 32 },
+            { xPercent: -56, duration: 1.4 },
+            7.4
+          )
+          .to(
+            stageState,
+            {
+              posX: 0,
+              posY: -metrics.vHeight * 0.02,
+              rotX: 0.04,
+              rotY: Math.PI * 2 + 0.12,
+              rotZ: -0.05,
+              scale: metrics.baseScale * 0.88,
+              duration: 1.6,
+            },
+            7.0
+          )
+          .to(['#s4-viewport', '#s4-fg-viewport'], { opacity: 0, duration: 0.25 }, 8.58)
+          // SCENE 05 | DIRECT PAYMENT (8.8 -> 10.3)
+          .fromTo('#s5-layer', { opacity: 0 }, { opacity: 1, duration: 0.28 }, 8.8)
+          .to(
+            stageState,
+            {
+              posX: -metrics.vWidth * 0.21,
+              posY: -metrics.vHeight * 0.02,
+              rotX: 0.03,
+              rotY: Math.PI * 2 + 0.14,
+              rotZ: -0.04,
+              scale: metrics.baseScale * 0.86,
+              duration: 0.55,
+            },
+            8.8
+          )
+          .to('#s5-connector', { scaleX: 1, duration: 0.45 }, 9.1)
+          .to(stageState, { debitAmount: 185000, duration: 0.65 }, 9.25)
+          .to('#s5-layer', { opacity: 0, duration: 0.26 }, 10.06)
+          // SCENE 06 | MORE POSSIBILITIES (10.3 -> 11.5)
+          .to(
+            stageState,
+            {
+              posX: 0,
+              posY: 0,
+              rotX: 0.02,
+              rotY: Math.PI * 2,
+              rotZ: 0,
+              scale: metrics.baseScale * 0.96,
+              duration: 0.25,
+            },
+            10.3
+          )
+          .to(stageState, { bgMix: 0, duration: 0.4 }, 10.35)
+          .to(
+            stageState,
+            {
+              posX: 0,
+              posY: metrics.s6Y,
+              rotX: 0,
+              rotY: Math.PI * 2,
+              rotZ: 0,
+              scale: metrics.s6Scale,
+              duration: 0.55,
+              ease: 'power2.out',
+            },
+            10.55
+          )
+          .fromTo('#s6-ending', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 10.72)
+          .fromTo(
+            '#s6-line-1',
+            { yPercent: 105, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.24, ease: 'power3.out' },
+            10.78
+          )
+          .fromTo(
+            '#s6-line-2',
+            { yPercent: 105, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.26, ease: 'power3.out' },
+            10.9
+          )
+          .fromTo(
+            '#s6-copy-ja',
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.2, ease: 'power2.out' },
+            11.04
+          )
+          .fromTo(
+            '#s6-product',
+            { y: 10, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.18, ease: 'power2.out' },
+            11.18
+          );
+
+        renderStage();
+
+        window.NEXORA_STAGE = {
+          phase: 'PHASE_06_COMPLETE',
+          scene,
+          camera,
+          renderer,
+          cardGroup,
+          lights: { hemiLight, keyLight, rimLight, fillLight },
+          assets: {
+            brand: 'assets/brand/',
+            card: 'assets/card/',
+            scenes: 'assets/scenes/',
+          },
+          keyframes: stageState,
+          render: renderStage,
+        };
+
+        window.addEventListener('resize', () => {
+          const nextW = window.innerWidth;
+          const nextH = window.innerHeight;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(nextW, nextH);
+          camera.aspect = nextW / Math.max(1, nextH);
+          camera.updateProjectionMatrix();
+          metrics = computeMetrics(camera, nextW, nextH);
+          ScrollTrigger.refresh();
+          renderStage();
+        });
+      } catch (error) {
+        console.error('WebGL initialization failed; switching to SVG fallback.', error);
+        container.style.display = 'none';
+        fallback.classList.add('is-visible');
+      }
+    }
+
+    initExperience();
+  </script>
+</body>
+</html>
