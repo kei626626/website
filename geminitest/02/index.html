@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>京都 東山 離れ宿 楓庵【公式】｜全八室の数寄屋造り</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel&family=Noto+Serif+JP:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #151310;
+            --color-surface: #1f1b16;
+            --color-cream: #f9f6f0;
+            --color-text: #2a2621;
+            --color-text-light: #6a6155;
+            --color-gold: #c29d53;
+            --color-vermilion: #8f231b;
+            --font-serif: "Noto Serif JP", serif;
+            --font-cinzel: "Cinzel", serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            background-color: var(--color-bg);
+            color: var(--color-cream);
+            overflow-x: hidden;
+            line-height: 1.9;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.35em;
+        }
+
+        /* ヘッダー */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 84px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4%;
+            z-index: 1000;
+            transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        header.scrolled {
+            background: rgba(21, 19, 16, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom-color: rgba(194, 157, 83, 0.25);
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+            text-decoration: none;
+        }
+
+        .logo .sub {
+            font-size: 0.7rem;
+            letter-spacing: 0.35em;
+            color: var(--color-gold);
+        }
+
+        .logo .main {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            color: var(--color-cream);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.2rem;
+        }
+
+        nav a {
+            color: var(--color-cream);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.18em;
+            font-weight: 300;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--color-gold);
+        }
+
+        .reserve-btn {
+            background: var(--color-vermilion);
+            color: #fff;
+            padding: 0.7rem 1.6rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            text-decoration: none;
+            border: 1px solid var(--color-gold);
+            transition: all 0.3s;
+        }
+
+        .reserve-btn:hover {
+            background: var(--color-gold);
+            color: var(--color-bg);
+        }
+
+        /* 3層スクロールウォークスルー */
+        .scroller-container {
+            position: relative;
+            height: 320vh;
+            background-color: var(--color-bg);
+        }
+
+        .sticky-viewport {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transform-origin: center center;
+            will-change: transform, opacity;
+        }
+
+        .layer-garden {
+            background-image: url('garden.jpg');
+            z-index: 10;
+        }
+
+        .layer-momiji {
+            background-image: url('momiji.png');
+            z-index: 20;
+        }
+
+        .layer-engawa {
+            background-image: url('engawa.png');
+            z-index: 30;
+        }
+
+        .blend-multiply .layer-momiji,
+        .blend-multiply .layer-engawa {
+            mix-blend-mode: multiply;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 40;
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 1.5rem;
+            padding: 2rem 2.4rem;
+            background: rgba(21, 19, 16, 0.42);
+            border: 1px solid rgba(194, 157, 83, 0.35);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-copy h1 {
+            font-size: clamp(1.6rem, 3vw, 2.4rem);
+            font-weight: 600;
+            color: var(--color-cream);
+        }
+
+        .hero-copy p {
+            font-size: 0.95rem;
+            color: rgba(249, 246, 240, 0.9);
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 45;
+            font-size: 0.75rem;
+            letter-spacing: 0.28em;
+            color: var(--color-cream);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 共通セクション */
+        main {
+            background-color: var(--color-cream);
+            color: var(--color-text);
+        }
+
+        section.content-section {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 6.5rem 5%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header .en {
+            font-family: var(--font-cinzel);
+            font-size: 0.8rem;
+            letter-spacing: 0.35em;
+            color: var(--color-gold);
+            display: block;
+            margin-bottom: 0.6rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            color: var(--color-text);
+        }
+
+        .section-header p {
+            max-width: 640px;
+            margin: 1.2rem auto 0;
+            font-size: 0.95rem;
+            color: var(--color-text-light);
+        }
+
+        /* 離れ・数寄屋造り 3カラム */
+        .hanare-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .hanare-card {
+            background: #fff;
+            border: 1px solid rgba(42, 38, 33, 0.1);
+            overflow: hidden;
+        }
+
+        .hanare-card img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hanare-card-body {
+            padding: 1.6rem;
+        }
+
+        .hanare-card-body h3 {
+            font-size: 1.1rem;
+            letter-spacing: 0.14em;
+            margin-bottom: 0.6rem;
+        }
+
+        .hanare-card-body p {
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+        }
+
+        /* 交互レイアウト（露天風呂・懐石） */
+        .dark-band {
+            background-color: var(--color-bg);
+            color: var(--color-cream);
+        }
+
+        .dark-band .section-header h2 {
+            color: var(--color-cream);
+        }
+
+        .dark-band .section-header p {
+            color: rgba(249, 246, 240, 0.78);
+        }
+
+        .feature-row {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 3.5rem;
+            align-items: center;
+        }
+
+        .feature-row.reverse {
+            grid-template-columns: 0.85fr 1.15fr;
+        }
+
+        .feature-row.reverse .feature-media {
+            order: 2;
+        }
+
+        .feature-media img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            display: block;
+            border: 1px solid rgba(194, 157, 83, 0.3);
+        }
+
+        .feature-text h3 {
+            font-size: 1.45rem;
+            letter-spacing: 0.18em;
+            margin-bottom: 1.2rem;
+        }
+
+        .feature-text p {
+            font-size: 0.95rem;
+            line-height: 2;
+            opacity: 0.88;
+        }
+
+        /* ご予約フォーム */
+        .reserve-box {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid rgba(42, 38, 33, 0.14);
+            padding: 2.8rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.4rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--color-text-light);
+        }
+
+        .form-group input,
+        .form-group select {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            padding: 0.65rem 0.8rem;
+            border: 1px solid rgba(42, 38, 33, 0.25);
+            background: var(--color-cream);
+            color: var(--color-text);
+        }
+
+        .estimate-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 1.4rem;
+            background: var(--color-cream);
+            border-left: 3px solid var(--color-gold);
+            margin-bottom: 1.6rem;
+        }
+
+        .estimate-price {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--color-vermilion);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.95rem;
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            letter-spacing: 0.2em;
+            background: var(--color-vermilion);
+            color: #fff;
+            border: 1px solid var(--color-gold);
+            cursor: pointer;
+            transition: opacity 0.25s;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .reserve-msg {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--color-vermilion);
+            text-align: center;
+        }
+
+        /* コントロールボタン */
+        .stage-controls {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 900;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .stage-controls button {
+            font-family: var(--font-serif);
+            font-size: 0.75rem;
+            padding: 0.45rem 0.8rem;
+            background: rgba(21, 19, 16, 0.84);
+            color: var(--color-cream);
+            border: 1px solid rgba(194, 157, 83, 0.45);
+            cursor: pointer;
+        }
+
+        footer {
+            background: var(--color-bg);
+            color: rgba(249, 246, 240, 0.65);
+            text-align: center;
+            padding: 2.8rem 5%;
+            font-size: 0.8rem;
+            letter-spacing: 0.16em;
+            border-top: 1px solid rgba(194, 157, 83, 0.2);
+        }
+
+        @media (max-width: 900px) {
+            nav {
+                display: none;
+            }
+            .hanare-grid,
+            .feature-row,
+            .feature-row.reverse,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .feature-row.reverse .feature-media {
+                order: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="site-header">
+        <a href="#top" class="logo">
+            <span class="sub">京都 東山 離れ宿</span>
+            <span class="main">楓庵</span>
+        </a>
+        <nav>
+            <ul>
+                <li><a href="#hanare">離れ・数寄屋造り</a></li>
+                <li><a href="#onsen">紅葉の湯</a></li>
+                <li><a href="#kaiseki">京懐石</a></li>
+            </ul>
+        </nav>
+        <a href="#reserve" class="reserve-btn">ご予約</a>
+    </header>
+
+    <div id="top" class="scroller-container">
+        <div class="sticky-viewport" id="viewport">
+            <div class="layer layer-garden" id="layer-garden"></div>
+            <div class="layer layer-momiji" id="layer-momiji"></div>
+            <div class="layer layer-engawa" id="layer-engawa"></div>
+            <div class="hero-copy" id="hero-copy">
+                <h1 class="vertical-text">縁側から、秋庭へ。</h1>
+                <p class="vertical-text">全八室の数寄屋造り</p>
+            </div>
+            <div class="scroll-hint" id="scroll-hint">SCROLL</div>
+        </div>
+    </div>
+
+    <main>
+        <section id="hanare" class="content-section">
+            <div class="section-header">
+                <span class="en">SUKIYA PAVILIONS</span>
+                <h2>全八室の離れ・数寄屋造り</h2>
+                <p>苔むす露地を挟んで点在する八棟の離れ。職人の手仕事が息づく数寄屋建築で、静かな刻をお過ごしください。</p>
+            </div>
+            <div class="hanare-grid">
+                <article class="hanare-card">
+                    <img src="hanare-ext.jpg" alt="離れの外観と紅葉の露地">
+                    <div class="hanare-card-body">
+                        <h3>露地と佇まい</h3>
+                        <p>濡れた石畳と灯籠が導く独立した玄関。紅葉の枝越しに柔らかな明かりが灯ります。</p>
+                    </div>
+                </article>
+                <article class="hanare-card">
+                    <img src="hanare-room.jpg" alt="数寄屋造りの和室と縁側">
+                    <div class="hanare-card-body">
+                        <h3>本間と広縁</h3>
+                        <p>雪見障子を開け放てば、庭の紅葉と一体になる開放的な数寄屋の座敷が広がります。</p>
+                    </div>
+                </article>
+                <article class="hanare-card">
+                    <img src="hanare-bath.jpg" alt="客室専用の檜風呂">
+                    <div class="hanare-card-body">
+                        <h3>客室専用風呂</h3>
+                        <p>坪庭の紅葉を独り占めできる高野槇・檜の湯船。お好きな時刻に湯浴みを楽しめます。</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <div id="onsen" class="dark-band">
+            <section class="content-section">
+                <div class="section-header">
+                    <span class="en">OPEN-AIR BATH</span>
+                    <h2>檜の露天風呂「紅葉の湯」</h2>
+                </div>
+                <div class="feature-row">
+                    <div class="feature-media">
+                        <img src="rotenburo.jpg" alt="檜の露天風呂 紅葉の湯">
+                    </div>
+                    <div class="feature-text">
+                        <h3>湯面に映る錦秋</h3>
+                        <p>香り高い檜の湯船に身を委ねると、頭上に広がる山紅葉が湯面に揺らぎます。朝霧の立ち込める明け方から、竹灯籠が灯る宵の刻まで、移ろう庭園の表情をご堪能ください。</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section id="kaiseki" class="content-section">
+            <div class="section-header">
+                <span class="en">AUTUMN KAISEKI</span>
+                <h2>利尻昆布の出汁と秋の京野菜</h2>
+            </div>
+            <div class="feature-row reverse">
+                <div class="feature-media">
+                    <img src="kaiseki.jpg" alt="利尻昆布の出汁と秋の京野菜の土鍋">
+                </div>
+                <div class="feature-text">
+                    <h3>澄みわたる一番出汁</h3>
+                    <p>寝かせた利尻昆布を地下の軟水でじっくりと引き出した出汁に、聖護院かぶらや海老芋、九条ねぎなど旬の京野菜を合わせました。紅葉に抜いた人参とともに、土鍋の湯気ごと味わう一椀です。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="reserve" class="content-section">
+            <div class="section-header">
+                <span class="en">RESERVATION</span>
+                <h2>ご宿泊予約</h2>
+            </div>
+            <div class="reserve-box">
+                <form id="reserve-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="checkin">ご宿泊日</label>
+                            <input type="date" id="checkin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nights">泊数</label>
+                            <select id="nights">
+                                <option value="1">1泊</option>
+                                <option value="2">2泊</option>
+                                <option value="3">3泊</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="guests">人数</label>
+                            <select id="guests">
+                                <option value="1">1名様</option>
+                                <option value="2" selected>2名様</option>
+                                <option value="3">3名様</option>
+                                <option value="4">4名様</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="plan">お部屋タイプ</label>
+                            <select id="plan">
+                                <option value="68000">離れ・標準（68,000円 / 名・泊）</option>
+                                <option value="86000">離れ・専用露天風呂付（86,000円 / 名・泊）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="estimate-bar">
+                        <span>お見積り合計（税込・夕朝食付）</span>
+                        <span class="estimate-price" id="estimate-price">136,000円</span>
+                    </div>
+                    <button type="submit" class="submit-btn">この内容で仮予約する</button>
+                    <p class="reserve-msg" id="reserve-msg"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>京都 東山 離れ宿 楓庵</p>
+    </footer>
+
+    <div class="stage-controls">
+        <button type="button" id="toggle-blend">白抜き補正: OFF</button>
+        <button type="button" id="auto-walk">自動再生</button>
+    </div>
+
+    <script>
+        const header = document.getElementById('site-header');
+        const scroller = document.querySelector('.scroller-container');
+        const viewport = document.getElementById('viewport');
+        const garden = document.getElementById('layer-garden');
+        const momiji = document.getElementById('layer-momiji');
+        const engawa = document.getElementById('layer-engawa');
+        const heroCopy = document.getElementById('hero-copy');
+        const scrollHint = document.getElementById('scroll-hint');
+
+        function updateStage() {
+            const maxScroll = scroller.offsetHeight - window.innerHeight;
+            const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+            engawa.style.transform = `scale(${1 + p * 0.95})`;
+            engawa.style.opacity = String(Math.max(0, 1 - p * 1.6));
+
+            momiji.style.transform = `scale(${1 + p * 0.48})`;
+            momiji.style.opacity = String(Math.max(0, 1 - Math.max(0, p - 0.35) * 1.6));
+
+            garden.style.transform = `scale(${1 + p * 0.16})`;
+
+            heroCopy.style.opacity = String(Math.max(0, 1 - p * 2.5));
+            scrollHint.style.opacity = String(Math.max(0, 1 - p * 4));
+            header.classList.toggle('scrolled', window.scrollY > 60);
+        }
+
+        window.addEventListener('scroll', updateStage, { passive: true });
+        window.addEventListener('resize', updateStage);
+        updateStage();
+
+        const blendBtn = document.getElementById('toggle-blend');
+        blendBtn.addEventListener('click', () => {
+            const on = viewport.classList.toggle('blend-multiply');
+            blendBtn.textContent = `白抜き補正: ${on ? 'ON' : 'OFF'}`;
+        });
+
+        const autoBtn = document.getElementById('auto-walk');
+        autoBtn.addEventListener('click', () => {
+            const target = scroller.offsetHeight - window.innerHeight;
+            window.scrollTo({ top: window.scrollY < target * 0.8 ? target : 0, behavior: 'smooth' });
+        });
+
+        const nightsEl = document.getElementById('nights');
+        const guestsEl = document.getElementById('guests');
+        const planEl = document.getElementById('plan');
+        const priceEl = document.getElementById('estimate-price');
+        const reserveForm = document.getElementById('reserve-form');
+        const reserveMsg = document.getElementById('reserve-msg');
+
+        function updateEstimate() {
+            const total = Number(nightsEl.value) * Number(guestsEl.value) * Number(planEl.value);
+            priceEl.textContent = `${total.toLocaleString('ja-JP')}円`;
+        }
+
+        [nightsEl, guestsEl, planEl].forEach((el) => el.addEventListener('change', updateEstimate));
+        updateEstimate();
+
+        reserveForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            reserveMsg.textContent = '仮予約を受け付けました（デモ表示のため送信は行われません）。';
+        });
+    </script>
+</body>
+</html>
